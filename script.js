@@ -14,7 +14,7 @@ const statusMessage = document.getElementById('statusMessage');
 const storedImagesContainer = document.getElementById('storedImages');
 
 // Constants
-const WEBHOOK_URL = 'https://n8n.goreview.fr/webhook-test/glatt-lost-items';
+const WEBHOOK_URL = 'https://n8n.goreview.fr/webhook/glatt-lost-items';
 const STORAGE_KEY = 'glatt_lost_items';
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
