@@ -5,7 +5,8 @@ A beautiful, modern web application for registering lost items at GLATT Mall in 
 ## 🌟 Features
 
 - **Modern, Clean UI**: White theme with rounded edges and smooth animations
-- **Image Upload**: Drag & drop or click to upload images
+- **Camera Integration**: Take photos directly from your device's camera (mobile & desktop)
+- **Image Upload**: Drag & drop or click to upload images from your device
 - **Webhook Integration**: Automatically sends images to the n8n webhook endpoint
 - **Local Storage**: Stores uploaded images in browser's localStorage for easy reference
 - **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
@@ -26,20 +27,26 @@ A beautiful, modern web application for registering lost items at GLATT Mall in 
 
 ### Usage
 
-1. **Upload an Image**:
-   - Click on the upload area or drag and drop an image
+1. **Choose Input Method**:
+   - Click "Take Photo" to open your device's camera
+   - Click "Upload Photo" to browse and select an image from your device
+   - Or drag and drop an image onto the upload area
+
+2. **Capture or Select Image**:
+   - **Camera Mode**: Take a photo using your device's camera
+   - **Upload Mode**: Select an image file from your device
    - Supported formats: PNG, JPG, JPEG
    - Maximum file size: 10MB
 
-2. **Preview**:
-   - Review the uploaded image
+3. **Preview**:
+   - Review the captured/uploaded image
    - Use "Change Image" button to select a different image
 
-3. **Submit**:
+4. **Submit**:
    - Click "Submit Item" to send the image
    - The image will be sent to the webhook and stored locally
 
-4. **View Recent Items**:
+5. **View Recent Items**:
    - Scroll down to see all previously uploaded items
    - Items are stored in your browser's localStorage
 
@@ -121,6 +128,7 @@ Fully responsive design that works on:
 - localStorage API
 - Fetch API for webhook integration
 - FileReader API for image processing
+- HTML5 Camera Capture API (input capture attribute)
 
 ### No Dependencies:
 This project uses zero external libraries or frameworks, making it lightweight and fast.
@@ -143,6 +151,12 @@ Potential features for future versions:
 - Admin dashboard
 
 ## 🐛 Troubleshooting
+
+### Camera not working?
+- Ensure you've granted camera permissions in your browser
+- Check that your device has a camera
+- Try using HTTPS or localhost (camera access requires secure context)
+- On mobile, ensure the browser has camera permissions enabled
 
 ### Images not uploading?
 - Check your internet connection

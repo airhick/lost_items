@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLATT Mall - Lost Items</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>GLATT Mall Zurich</h1>
+            <p class="subtitle">Lost Items Registration</p>
+        </header>
+
+        <main class="main-content">
+            <div class="upload-section">
+                <div class="upload-options">
+                    <button class="option-btn camera-btn" id="cameraBtn">
+                        <svg class="option-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Take Photo</span>
+                    </button>
+                    
+                    <div class="divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <button class="option-btn upload-btn" id="uploadBtn">
+                        <svg class="option-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <span>Upload Photo</span>
+                    </button>
+                </div>
+
+                <div class="upload-area" id="uploadArea" style="display: none;">
+                    <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                    <h2>Upload Lost Item Photo</h2>
+                    <p>Click to browse or drag and drop your image here</p>
+                    <p class="file-info">PNG, JPG, JPEG up to 10MB</p>
+                    <button class="back-btn" id="backBtn">← Back to options</button>
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <img id="imagePreview" src="" alt="Preview">
+                    <div class="preview-actions">
+                        <button class="btn btn-secondary" id="changeBtn">Change Image</button>
+                        <button class="btn btn-primary" id="submitBtn">Submit Item</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-message" id="statusMessage" style="display: none;"></div>
+
+            <div class="stored-images-section">
+                <h3>Recently Uploaded Items</h3>
+                <div class="stored-images" id="storedImages">
+                    <p class="no-items">No items uploaded yet</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 GLATT Mall Zurich - All rights reserved</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
