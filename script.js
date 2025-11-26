@@ -17,6 +17,9 @@ const storedImagesContainer = document.getElementById('storedImages');
 const WEBHOOK_URL = 'https://n8n.goreview.fr/webhook/glatt-lost-items';
 const STORAGE_KEY = 'glatt_lost_items';
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_STORED_ITEMS = 10; // Reduced to prevent quota issues
+const THUMBNAIL_MAX_SIZE = 400; // Max width/height for thumbnails
+const THUMBNAIL_QUALITY = 0.7; // JPEG quality for thumbnails
 
 // Current selected file
 let currentFile = null;
@@ -26,7 +29,28 @@ init();
 
 function init() {
     setupEventListeners();
+    cleanupStorageIfNeeded();
     loadStoredImages();
+}
+
+function cleanupStorageIfNeeded() {
+    try {
+        const items = getStoredItems();
+        if (items.length > MAX_STORED_ITEMS) {
+            // Keep only the most recent items
+            const cleanedItems = items.slice(0, MAX_STORED_ITEMS);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanedItems));
+            console.log(`Cleaned up storage: kept ${cleanedItems.length} items`);
+        }
+    } catch (error) {
+        console.warn('Error during storage cleanup:', error);
+        // If cleanup fails, try clearing everything
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch (clearError) {
+            console.error('Failed to clear storage:', clearError);
+        }
+    }
 }
 
 function setupEventListeners() {
@@ -188,7 +212,18 @@ async function handleSubmit() {
         }
 
         // Store in localStorage
-        await storeImageLocally(currentFile);
+        try {
+            await storeImageLocally(currentFile);
+        } catch (storageError) {
+            console.warn('Failed to store image locally:', storageError);
+            // Continue anyway - webhook upload was successful
+            showStatus('✓ Item uploaded! (Note: Could not save to local storage)', 'success');
+            setTimeout(() => {
+                resetUpload();
+                loadStoredImages();
+            }, 2000);
+            return;
+        }
 
         // Success
         showStatus('✓ Item successfully uploaded!', 'success');
@@ -201,42 +236,58 @@ async function handleSubmit() {
 
     } catch (error) {
         console.error('Upload error:', error);
-        showStatus('Failed to upload image. Please try again.', 'error');
+        if (error.message.includes('webhook')) {
+            showStatus('Failed to upload image. Please check your connection and try again.', 'error');
+        } else {
+            showStatus('Failed to upload image. Please try again.', 'error');
+        }
     } finally {
         submitBtn.disabled = false;
     }
 }
 
-async function storeImageLocally(file) {
+async function compressImage(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         
         reader.onload = (e) => {
-            try {
-                const imageData = {
-                    id: Date.now(),
-                    data: e.target.result,
-                    name: file.name,
-                    timestamp: new Date().toISOString(),
-                    size: file.size
-                };
-
-                // Get existing items
-                const items = getStoredItems();
+            const img = new Image();
+            
+            img.onload = () => {
+                // Calculate new dimensions
+                let width = img.width;
+                let height = img.height;
                 
-                // Add new item
-                items.unshift(imageData);
+                if (width > height) {
+                    if (width > THUMBNAIL_MAX_SIZE) {
+                        height = (height * THUMBNAIL_MAX_SIZE) / width;
+                        width = THUMBNAIL_MAX_SIZE;
+                    }
+                } else {
+                    if (height > THUMBNAIL_MAX_SIZE) {
+                        width = (width * THUMBNAIL_MAX_SIZE) / height;
+                        height = THUMBNAIL_MAX_SIZE;
+                    }
+                }
                 
-                // Keep only last 20 items to prevent localStorage overflow
-                const limitedItems = items.slice(0, 20);
+                // Create canvas and compress
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
                 
-                // Save to localStorage
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(limitedItems));
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
                 
-                resolve();
-            } catch (error) {
-                reject(error);
-            }
+                // Convert to compressed data URL
+                const compressedDataUrl = canvas.toDataURL('image/jpeg', THUMBNAIL_QUALITY);
+                resolve(compressedDataUrl);
+            };
+            
+            img.onerror = () => {
+                reject(new Error('Failed to load image for compression'));
+            };
+            
+            img.src = e.target.result;
         };
         
         reader.onerror = () => {
@@ -244,6 +295,61 @@ async function storeImageLocally(file) {
         };
         
         reader.readAsDataURL(file);
+    });
+}
+
+async function storeImageLocally(file) {
+    return new Promise(async (resolve, reject) => {
+        try {
+            // Compress image to thumbnail
+            const compressedData = await compressImage(file);
+            
+            const imageData = {
+                id: Date.now(),
+                data: compressedData,
+                name: file.name,
+                timestamp: new Date().toISOString(),
+                size: file.size
+            };
+
+            // Get existing items
+            let items = getStoredItems();
+            
+            // Add new item
+            items.unshift(imageData);
+            
+            // Keep only last N items to prevent localStorage overflow
+            let limitedItems = items.slice(0, MAX_STORED_ITEMS);
+            
+            // Try to save to localStorage
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(limitedItems));
+                resolve();
+            } catch (error) {
+                // If quota exceeded, try to free up space
+                if (error.name === 'QuotaExceededError') {
+                    console.warn('Storage quota exceeded, attempting cleanup...');
+                    
+                    // Remove older items and try again
+                    limitedItems = limitedItems.slice(0, Math.floor(MAX_STORED_ITEMS / 2));
+                    
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(limitedItems));
+                        console.log('Storage cleaned up successfully');
+                        resolve();
+                    } catch (retryError) {
+                        // If still failing, clear all and save just the new one
+                        console.warn('Still exceeding quota, clearing all stored items');
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify([imageData]));
+                        resolve();
+                    }
+                } else {
+                    reject(error);
+                }
+            }
+        } catch (error) {
+            reject(error);
+        }
     });
 }
 
